@@ -1,0 +1,277 @@
+@if (!user) {
+  <main class="login">
+    <section class="login-visual">
+      <div class="logo">SE</div>
+      <div>
+        <small>GESTIÓN INTELIGENTE DE TALENTO</small>
+        <h1>El equipo que construye el futuro, en un solo lugar.</h1>
+        <p>Organiza empleados, departamentos y permisos con una experiencia clara y segura.</p>
+      </div>
+      <div class="metrics"><span><b>36</b> colaboradores</span><span><b>5</b> departamentos</span><span><b>3</b> niveles de acceso</span></div>
+    </section>
+    <section class="login-form">
+      <form (ngSubmit)="login()">
+        <small>PORTAL ADMINISTRATIVO</small>
+        <h2>Bienvenida de nuevo</h2>
+        <p>Ingresa tus credenciales para continuar.</p>
+        <label>Correo electrónico<input [(ngModel)]="email" name="email" type="email" required></label>
+        <label>Contraseña<input [(ngModel)]="password" name="password" type="password" required></label>
+        @if (error) { <div class="error">{{ error }}</div> }
+        <button class="primary" [disabled]="loading">{{ loading ? "Ingresando..." : "Iniciar sesión →" }}</button>
+        <aside><b>Acceso de demostración</b><br>admin&#64;sistemaempleados.com · Admin123*</aside>
+      </form>
+    </section>
+  </main>
+} @else {
+  <main class="app">
+    <aside class="sidebar">
+      <header><div class="logo small">SE</div><div><b>Sistema de Empleados</b><small>Gestión de talento</small></div></header>
+      <nav>
+        <small>MENÚ PRINCIPAL</small>
+        <button [class.active]="section === 'dashboard'" (click)="section = 'dashboard'">▦ Resumen</button>
+        @if (user.role !== "EMPLOYEE") {
+          <button [class.active]="section === 'employees'" (click)="section = 'employees'">♙ Empleados</button>
+        }
+        <button [class.active]="section === 'departments'" (click)="section = 'departments'">▤ Departamentos</button>
+        @if (user.role === "ADMIN") {
+          <button [class.active]="section === 'roles'" (click)="section = 'roles'">◇ Usuarios y roles</button>
+        }
+      </nav>
+      <footer><span class="avatar">AS</span><div><b>{{ user.name }}</b><small>{{ user.role }}</small></div><button (click)="logout()" title="Cerrar sesión">↪</button></footer>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        @if (user.role !== "EMPLOYEE") {
+          <input [(ngModel)]="search" (input)="searchFromHeader()" placeholder="Buscar empleado...">
+        } @else {
+          <span>Portal del empleado</span>
+        }
+        <span>● Sistema operativo</span>
+      </header>
+
+      <div class="content">
+        <header class="heading">
+          <div>
+            <small>{{ todayLabel }}</small>
+            <h1>{{ section === "dashboard" ? "Buenos días, " + user.name.split(" ")[0] : section === "employees" ? "Empleados" : section === "departments" ? "Departamentos y cargos" : "Usuarios y roles" }}</h1>
+            <p>Administra la información de tu equipo desde un solo lugar.</p>
+          </div>
+          @if (user.role !== "EMPLOYEE" && (section === "dashboard" || section === "employees")) {
+            <button class="primary compact" (click)="openNew()">＋ Nuevo empleado</button>
+          }
+          @if (user.role !== "EMPLOYEE" && section === "departments") {
+            <button class="primary compact" (click)="openNewDepartment()">＋ Nuevo departamento</button>
+          }
+          @if (user.role === "ADMIN" && section === "roles") {
+            <button class="primary compact" (click)="openNewUser()">＋ Nuevo usuario</button>
+          }
+        </header>
+
+        @if (error) { <div class="error global-message">{{ error }}</div> }
+        @if (notice) { <div class="success global-message">{{ notice }}</div> }
+
+        @if (section === "dashboard" && dashboard && user.role !== "EMPLOYEE") {
+          <div class="stats">
+            <article><i class="purple">♙</i><span>Total empleados<strong>{{ dashboard.totals.total }}</strong><small>Equipo registrado</small></span></article>
+            <article><i class="green">↗</i><span>Empleados activos<strong>{{ dashboard.totals.active }}</strong><small>Actualmente activos</small></span></article>
+            <article><i class="blue">▤</i><span>Departamentos<strong>{{ dashboard.departments.length }}</strong><small>Áreas operativas</small></span></article>
+            <article><i class="orange">▣</i><span>Nuevos ingresos<strong>{{ dashboard.totals.newThisMonth }}</strong><small>Durante este mes</small></span></article>
+          </div>
+          <section class="panel">
+            <header><div><h2>Empleados recientes</h2><p>Últimas incorporaciones al equipo</p></div><button (click)="section = 'employees'">Ver todos →</button></header>
+            <ng-container *ngTemplateOutlet="employeeTable; context: { items: dashboard.recent }"></ng-container>
+          </section>
+        }
+
+        @if (section === "dashboard" && user.role === "EMPLOYEE") {
+          <section class="panel profile-card">
+            <span class="avatar large">{{ user.name.slice(0, 1) }}</span>
+            <div><small>MI PERFIL</small><h2>{{ user.name }}</h2><p>{{ user.email }}</p><span class="badge">{{ user.role }}</span></div>
+          </section>
+        }
+
+        @if (section === "employees" && user.role !== "EMPLOYEE") {
+          <section class="panel">
+            <header><div><h2>Directorio de empleados</h2><p>{{ employees.length }} resultados</p></div><input [(ngModel)]="search" (input)="loadEmployees()" placeholder="Buscar empleado..."></header>
+            <ng-container *ngTemplateOutlet="employeeTable; context: { items: employees }"></ng-container>
+          </section>
+        }
+
+        @if (section === "departments") {
+          <div class="cards department-cards">
+            @for (department of departments; track department.id) {
+              <article class="panel card department-card">
+                <i></i>
+                <h2>{{ department.name }}</h2>
+                <p>{{ department.description || "Sin descripción" }}</p>
+                <b>{{ department.employeeCount }} empleados · {{ department.positions.length }} cargos</b>
+                <div class="position-list">
+                  @for (position of department.positions; track position.id) {
+                    <div>
+                      <span>{{ position.name }}</span>
+                      @if (user.role !== "EMPLOYEE") {
+                        <button (click)="openEditPosition(position)">Editar</button>
+                      }
+                      @if (user.role === "ADMIN") {
+                        <button class="danger-link" (click)="deletePosition(position)">Eliminar</button>
+                      }
+                    </div>
+                  } @empty {
+                    <small>Este departamento todavía no tiene cargos.</small>
+                  }
+                </div>
+                @if (user.role !== "EMPLOYEE") {
+                  <footer class="card-actions">
+                    <button (click)="openNewPosition(department)">＋ Cargo</button>
+                    <button (click)="openEditDepartment(department)">Editar</button>
+                    @if (user.role === "ADMIN") {
+                      <button class="danger-link" (click)="deleteDepartment(department)">Eliminar</button>
+                    }
+                  </footer>
+                }
+              </article>
+            }
+          </div>
+        }
+
+        @if (section === "roles" && user.role === "ADMIN") {
+          <div class="cards role-cards">
+            <article class="panel card"><i></i><h2>Administrador</h2><p>Control total del sistema, usuarios y permisos.</p><b>Acceso completo</b></article>
+            <article class="panel card"><i></i><h2>Recursos Humanos</h2><p>Administra empleados, cargos y departamentos.</p><b>Acceso operativo</b></article>
+            <article class="panel card"><i></i><h2>Empleado</h2><p>Consulta su perfil y la estructura de departamentos.</p><b>Acceso limitado</b></article>
+          </div>
+          <section class="panel users-panel">
+            <header><div><h2>Cuentas del sistema</h2><p>{{ users.length }} usuarios registrados</p></div></header>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>USUARIO</th><th>ROL</th><th>ESTADO</th><th></th></tr></thead>
+                <tbody>
+                  @for (item of users; track item.id) {
+                    <tr>
+                      <td><div class="employee"><span class="avatar">{{ item.name.slice(0, 1) }}</span><div><b>{{ item.name }}</b><small>{{ item.email }}</small></div></div></td>
+                      <td>{{ item.role }}</td>
+                      <td><span class="badge" [class.inactive]="!item.active">{{ item.active ? "Activo" : "Inactivo" }}</span></td>
+                      <td><div class="actions">
+                        <button (click)="openEditUser(item)">Editar</button>
+                        <button [disabled]="item.id === user.id" (click)="toggleUser(item)">{{ item.active ? "Desactivar" : "Activar" }}</button>
+                        <button class="danger" [disabled]="item.id === user.id" (click)="deleteUser(item)">Eliminar</button>
+                      </div></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      </div>
+    </section>
+
+    @if (showForm) {
+      <div class="overlay" (click)="showForm = false">
+        <form class="employee-form" (click)="$event.stopPropagation()" (ngSubmit)="saveEmployee()">
+          <small>{{ editingId ? "ACTUALIZAR REGISTRO" : "NUEVO REGISTRO" }}</small>
+          <h2>{{ editingId ? "Editar empleado" : "Agregar empleado" }}</h2>
+          <p>Completa la información del colaborador.</p>
+          <div class="form-grid">
+            <label>Nombre<input [(ngModel)]="employee.firstName" name="firstName" required></label>
+            <label>Apellido<input [(ngModel)]="employee.lastName" name="lastName" required></label>
+            <label class="wide">Correo<input [(ngModel)]="employee.email" name="employeeEmail" type="email" required></label>
+            <label>Teléfono<input [(ngModel)]="employee.phone" name="phone"></label>
+            <label>Cédula<input [(ngModel)]="employee.documentNumber" name="documentNumber"></label>
+            <label>Fecha de ingreso<input [(ngModel)]="employee.hireDate" name="hireDate" type="date" required></label>
+            <label>Departamento<select [(ngModel)]="employee.departmentId" name="departmentId" (ngModelChange)="onDepartmentChange()" required><option *ngFor="let d of departments" [ngValue]="d.id">{{ d.name }}</option></select></label>
+            <label>Cargo<select [(ngModel)]="employee.positionId" name="positionId" required><option *ngFor="let p of positions" [ngValue]="p.id">{{ p.name }}</option></select></label>
+          </div>
+          @if (!positions.length) { <div class="error">El departamento seleccionado no tiene cargos. Crea uno primero.</div> }
+          @if (error) { <div class="error">{{ error }}</div> }
+          <footer><button type="button" (click)="showForm = false">Cancelar</button><button class="primary" [disabled]="!positions.length">{{ editingId ? "Guardar cambios" : "Guardar empleado" }}</button></footer>
+        </form>
+      </div>
+    }
+
+    @if (showDepartmentForm) {
+      <div class="overlay" (click)="showDepartmentForm = false">
+        <form class="employee-form small-form" (click)="$event.stopPropagation()" (ngSubmit)="saveDepartment()">
+          <small>{{ editingDepartmentId ? "ACTUALIZAR DEPARTAMENTO" : "NUEVO DEPARTAMENTO" }}</small>
+          <h2>{{ editingDepartmentId ? "Editar departamento" : "Agregar departamento" }}</h2>
+          <div class="form-grid single">
+            <label>Nombre<input [(ngModel)]="departmentForm.name" name="departmentName" required></label>
+            <label>Descripción<textarea [(ngModel)]="departmentForm.description" name="departmentDescription" rows="3"></textarea></label>
+          </div>
+          @if (error) { <div class="error">{{ error }}</div> }
+          <footer><button type="button" (click)="showDepartmentForm = false">Cancelar</button><button class="primary">Guardar departamento</button></footer>
+        </form>
+      </div>
+    }
+
+    @if (showPositionForm) {
+      <div class="overlay" (click)="showPositionForm = false">
+        <form class="employee-form small-form" (click)="$event.stopPropagation()" (ngSubmit)="savePosition()">
+          <small>{{ editingPositionId ? "ACTUALIZAR CARGO" : "NUEVO CARGO" }}</small>
+          <h2>{{ editingPositionId ? "Editar cargo" : "Agregar cargo" }}</h2>
+          <div class="form-grid single">
+            <label>Nombre del cargo<input [(ngModel)]="positionName" name="positionName" required></label>
+          </div>
+          @if (error) { <div class="error">{{ error }}</div> }
+          <footer><button type="button" (click)="showPositionForm = false">Cancelar</button><button class="primary">Guardar cargo</button></footer>
+        </form>
+      </div>
+    }
+
+    @if (showUserForm) {
+      <div class="overlay" (click)="showUserForm = false">
+        <form class="employee-form" (click)="$event.stopPropagation()" (ngSubmit)="saveUser()">
+          <small>{{ editingUserId ? "ACTUALIZAR USUARIO" : "NUEVO USUARIO" }}</small>
+          <h2>{{ editingUserId ? "Editar usuario" : "Agregar usuario" }}</h2>
+          <p>Define sus credenciales y nivel de acceso.</p>
+          <div class="form-grid">
+            <label>Nombre<input [(ngModel)]="userForm.name" name="userName" required></label>
+            <label>Correo<input [(ngModel)]="userForm.email" name="userEmail" type="email" required></label>
+            <label>Contraseña<input [(ngModel)]="userForm.password" name="userPassword" type="password" [required]="!editingUserId" minlength="8" placeholder="{{ editingUserId ? 'Dejar vacía para conservarla' : 'Mínimo 8 caracteres' }}"></label>
+            <label>Rol<select [(ngModel)]="userForm.role" name="userRole" required><option value="ADMIN">Administrador</option><option value="HR">Recursos Humanos</option><option value="EMPLOYEE">Empleado</option></select></label>
+            <label class="checkbox-label wide"><input [(ngModel)]="userForm.active" name="userActive" type="checkbox"> Usuario activo</label>
+          </div>
+          @if (error) { <div class="error">{{ error }}</div> }
+          <footer><button type="button" (click)="showUserForm = false">Cancelar</button><button class="primary">Guardar usuario</button></footer>
+        </form>
+      </div>
+    }
+
+    @if (deleteTarget) {
+      <div class="overlay" (click)="deleteTarget = null">
+        <section class="employee-form delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" (click)="$event.stopPropagation()">
+          <div class="delete-icon">!</div>
+          <h2 id="delete-title">Eliminar empleado</h2>
+          <p>¿Seguro que deseas eliminar a <b>{{ deleteTarget.name }}</b>? Desaparecerá del sistema.</p>
+          <footer>
+            <button type="button" (click)="deleteTarget = null">Cancelar</button>
+            <button type="button" class="delete-button" (click)="confirmDelete()">Sí, eliminar</button>
+          </footer>
+        </section>
+      </div>
+    }
+  </main>
+}
+
+<ng-template #employeeTable let-items="items">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>EMPLEADO</th><th>CARGO</th><th>DEPARTAMENTO</th><th>ESTADO</th><th></th></tr></thead>
+      <tbody>
+        @for (item of items; track item.id) {
+          <tr>
+            <td><div class="employee"><span class="avatar">{{ item.name.slice(0, 1) }}</span><div><b>{{ item.name }}</b><small>{{ item.email }}</small></div></div></td>
+            <td>{{ item.position }}</td>
+            <td>{{ item.department }}</td>
+            <td><span class="badge" [class.inactive]="item.status === 'INACTIVE'">{{ item.status === "ACTIVE" ? "Activo" : "Inactivo" }}</span></td>
+            <td><div class="actions"><button type="button" (click)="openEdit(item)">Editar</button><button type="button" [class.status-off]="item.status === 'ACTIVE'" [class.status-on]="item.status === 'INACTIVE'" (click)="toggleStatus(item)">{{ item.status === "ACTIVE" ? "Desactivar" : "Activar" }}</button><button type="button" class="danger" (click)="deleteEmployee(item)">Eliminar</button></div></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty-state">No se encontraron empleados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+

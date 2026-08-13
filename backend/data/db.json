@@ -1,0 +1,133 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Angélica Sánchez",
+      "email": "admin@sistemaempleados.com",
+      "role": "ADMIN",
+      "active": true,
+      "passwordHash": "4fa73545b1e33fabad60bb202a04b510:3575f6de0dd0e7ff3a9e00d071f7c3e40172a1931d8cb15a1d0160f7f3db0eb57c233d4f5a6e4bcb6c269acf914e8546b50f3101b32f6ca442878105711ec5e2"
+    }
+  ],
+  "departments": [
+    {
+      "id": 1,
+      "name": "Tecnología",
+      "description": "Desarrollo y soporte"
+    },
+    {
+      "id": 2,
+      "name": "Operaciones",
+      "description": "Procesos internos"
+    },
+    {
+      "id": 3,
+      "name": "Recursos Humanos",
+      "description": "Gestión del talento"
+    },
+    {
+      "id": 4,
+      "name": "Finanzas",
+      "description": "Administración financiera"
+    },
+    {
+      "id": 5,
+      "name": "Marketing",
+      "description": "Marca y comunicación"
+    }
+  ],
+  "positions": [
+    {
+      "id": 1,
+      "departmentId": 1,
+      "name": "Desarrollador"
+    },
+    {
+      "id": 2,
+      "departmentId": 1,
+      "name": "QA Automation"
+    },
+    {
+      "id": 3,
+      "departmentId": 2,
+      "name": "Analista de operaciones"
+    },
+    {
+      "id": 4,
+      "departmentId": 3,
+      "name": "Especialista de talento"
+    },
+    {
+      "id": 5,
+      "departmentId": 4,
+      "name": "Analista financiero"
+    },
+    {
+      "id": 6,
+      "departmentId": 5,
+      "name": "Diseñador de contenido"
+    }
+  ],
+  "employees": [
+    {
+      "id": 1,
+      "firstName": "Laura",
+      "lastName": "Méndez",
+      "email": "laura@empresa.com",
+      "phone": "809-555-0101",
+      "documentNumber": "001-0000001-1",
+      "hireDate": "2026-07-03",
+      "departmentId": 1,
+      "positionId": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 2,
+      "firstName": "Carlos",
+      "lastName": "Pérez",
+      "email": "carlos@empresa.com",
+      "phone": "809-555-0102",
+      "documentNumber": "001-0000002-2",
+      "hireDate": "2026-06-12",
+      "departmentId": 2,
+      "positionId": 3,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 3,
+      "firstName": "María",
+      "lastName": "Torres",
+      "email": "maria@empresa.com",
+      "phone": "809-555-0103",
+      "documentNumber": "001-0000003-3",
+      "hireDate": "2026-05-08",
+      "departmentId": 3,
+      "positionId": 4,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 4,
+      "firstName": "José",
+      "lastName": "Ramírez",
+      "email": "jose@empresa.com",
+      "phone": "809-555-0104",
+      "documentNumber": "001-0000004-4",
+      "hireDate": "2026-04-15",
+      "departmentId": 4,
+      "positionId": 5,
+      "status": "INACTIVE"
+    },
+    {
+      "id": 6,
+      "firstName": "Brashly",
+      "lastName": "C",
+      "email": "brashly@gmail.com",
+      "phone": "8090988909",
+      "documentNumber": "00100000000",
+      "hireDate": "2007-03-01",
+      "departmentId": 1,
+      "positionId": 1,
+      "status": "ACTIVE"
+    }
+  ]
+}

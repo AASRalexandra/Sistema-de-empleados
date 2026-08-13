@@ -1,0 +1,27 @@
+{
+  "folders": [
+    {
+      "name": "Frontend Angular",
+      "path": "frontend"
+    },
+    {
+      "name": "Backend Node.js",
+      "path": "backend"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "files.exclude": {
+      "**/.angular": true,
+      "**/dist": true,
+      "**/node_modules": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "angular.ng-template",
+      "dbaeumer.vscode-eslint",
+      "formulahendry.code-runner"
+    ]
+  }
+}
